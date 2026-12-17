@@ -20,31 +20,35 @@ import os
 
 # Gate limits, kept beside the line so an edit that breaks them
 # fails loudly in validate() instead of at grading time.
+MIN_CHARS = 1
 MAX_CHARS = 280
 ENTRY_FILENAME = "entry.txt"
 DEFAULT_OUTPUT_DIR = "/output"
 OUTPUT_DIR_ENV = "MAKEFUN_OUTPUT_DIR"
 
-LINE = (
-    "I kept the README to 'works on my machine' because step two was "
-    "'be raised by my exact .bashrc,' and that felt like a lot to ask."
-)
+# The line is assembled from its two beats so the structure the
+# panel approved stays explicit: the confession first, then the
+# turn (.bashrc upbringing) and its deadpan tag. Joining them with
+# a single space reproduces the approved 129-character text
+# byte-for-byte; do not reword either beat without re-paneling.
+CONFESSION = "I kept the README to 'works on my machine' because step two was"
+TURN = "'be raised by my exact .bashrc,' and that felt like a lot to ask."
+LINE = CONFESSION + " " + TURN
 
 
 def validate(line):
     """Fail fast if the line ever stops meeting the brief.
 
-    One line only, non-empty, within the 280-character gate.
+    One line only, 1-280 characters, not whitespace-only.
     Checked on every run so a careless future edit cannot
     silently ship an over-length or multi-line entry.
     """
-    if not line or "\n" in line or "\r" in line:
+    assert MIN_CHARS <= len(line) <= MAX_CHARS, (
+        "entry is %d chars, gate allows %d-%d"
+        % (len(line), MIN_CHARS, MAX_CHARS)
+    )
+    if not line.strip() or "\n" in line or "\r" in line:
         raise ValueError("entry must be a single non-empty line")
-    if len(line) > MAX_CHARS:
-        raise ValueError(
-            "entry is %d chars, gate allows at most %d"
-            % (len(line), MAX_CHARS)
-        )
     return line
 
 
